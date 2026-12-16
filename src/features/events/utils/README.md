@@ -104,6 +104,16 @@ Inserta los parámetros de optimización de Cloudinary (`f_auto,q_auto,w_600`) e
 - Inserta los parámetros justo después de `/upload/`, antes del segmento de versión si existe (`/upload/f_auto,q_auto,w_600/v123.../archivo.jpg`), que es sintaxis válida de Cloudinary.
 - No requiere credenciales ni cuenta: la URL completa (con el cloud name) ya viene en `imageUrls` porque quien captura el evento sube la imagen a Cloudinary a mano y pega esa URL en el Sheet.
 
+## `buildGoogleCalendarUrl(event)` / `buildIcsContent(event)`
+
+Arman el link de Google Calendar y el contenido de un archivo `.ics` para "Agregar al calendario" en `EventDetailPage`.
+
+- Comparten `getCalendarRange` (privada, no exportada): decide si el evento es de todo el día o tiene hora, y calcula el rango en UTC.
+- Con hora explícita y sin `endDate`, asume una duración de 2 horas (no hay forma de saber cuánto dura; 2h es un valor razonable por defecto, no viene de ninguna regla de negocio documentada).
+- Sin hora explícita (evento de "todo el día"), el rango es de fechas, no de horas — y tanto Google Calendar como el formato `.ics` esperan ahí una fecha de fin **exclusiva** (el día siguiente al último día real del evento), no inclusiva.
+- **Cuidado al convertir a UTC:** `TZDate` (de `@date-fns/tz`) sobreescribe `toISOString()` para mostrar la hora de pared de su propia zona con una `Z` al final (engañosa, no es UTC real) — a diferencia de `getTime()`, que sí da el instante absoluto correcto. Por eso `toUtcCompact` reenvuelve la fecha en un `Date` nativo (`new Date(date.getTime())`) antes de llamar `toISOString()`, para obtener el UTC real. Si se reutiliza este patrón en otra utilidad, no asumir que `toISOString()` de una `TZDate` da UTC sin pasar por este mismo paso.
+- `buildIcsContent` escapa `,`, `;`, `\` y saltos de línea en los campos de texto libre (`SUMMARY`/`DESCRIPTION`/`LOCATION`) y usa saltos de línea `\r\n`, como exige el formato iCalendar (RFC 5545).
+
 ## Dependencia compartida: `@/lib/timezone`
 
 Estas utilidades (sobre todo `getComputedStatus` y `groupByDay`) dependen de `parseCancunDate`/`nowInCancun` en `src/lib/timezone.ts` para que todas las fechas se interpreten en `America/Cancun`, sin importar la zona horaria del navegador o del servidor donde corra la app.

@@ -3,8 +3,10 @@ import {
   AlertTriangle,
   ArrowLeft,
   Calendar,
+  CalendarPlus,
   CalendarX,
   Clock,
+  Download,
   ExternalLink,
   History,
   MapPin,
@@ -24,6 +26,7 @@ import { CATEGORY_ICONS, CATEGORY_LABELS, categoryColor } from '@/features/event
 import { useEvent } from '@/features/events/hooks/useEvent';
 import type { Event } from '@/features/events/schema';
 import { buildMapsUrl } from '@/features/events/utils/buildMapsUrl';
+import { buildGoogleCalendarUrl, buildIcsContent } from '@/features/events/utils/calendarLinks';
 import { formatDateLine, formatLongDay, isMultiDay } from '@/features/events/utils/formatDateLine';
 import { formatPriceLabel } from '@/features/events/utils/formatPriceLabel';
 import { formatClockTime, formatTimeLabel } from '@/features/events/utils/formatTimeLabel';
@@ -42,6 +45,16 @@ function formatTimeLine(event: Pick<Event, 'startDate' | 'endDate'>): string {
 function formatPastNote(event: Pick<Event, 'startDate'>): string {
   const date = parseCancunDate(event.startDate);
   return `Se realizó el ${formatLongDay(date)} de ${format(date, 'yyyy')}.`;
+}
+
+function downloadIcsFile(event: Event) {
+  const blob = new Blob([buildIcsContent(event)], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${event.id}.ics`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function PriceInfo({ event }: { event: Pick<Event, 'price' | 'priceNote'> }) {
@@ -193,6 +206,25 @@ export function EventDetailPage() {
         </InfoRow>
         <InfoRow icon={Clock} label="Horario">
           {formatTimeLine(event)}
+        </InfoRow>
+        <InfoRow icon={CalendarPlus} label="Agregar al calendario">
+          <a
+            href={buildGoogleCalendarUrl(event)}
+            target="_blank"
+            rel="noreferrer"
+            className="flex w-fit items-center gap-1 text-brand-300"
+          >
+            Google Calendar
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            onClick={() => downloadIcsFile(event)}
+            className="mt-0.5 flex w-fit cursor-pointer items-center gap-1 text-brand-300"
+          >
+            Descargar archivo .ics
+            <Download size={13} aria-hidden="true" />
+          </button>
         </InfoRow>
         <a
           href={buildMapsUrl(event)}
