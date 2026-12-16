@@ -3,7 +3,7 @@
 // nothing in /terminos-de-uso mentions scraping. It's a multi-city site —
 // Cancún events are identified by their URL slug ending in "-cancun".
 import * as cheerio from 'cheerio';
-import { makeId, guessCategory, formatPriceNote } from './shared.mjs';
+import { makeId, guessCategory, formatPriceNote, dropCancunSegment } from './shared.mjs';
 
 const BASE = 'https://www.tusboletos.mx';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) eventos-cancun-import/1.0';
@@ -74,10 +74,7 @@ async function fetchEventDetail(url) {
 
   // The h1 is "<name> - Cancún[ - <date>]" — drop just the "Cancún" segment,
   // keep any trailing date segment (several showtimes share the same name).
-  const name = cleanText($('h1').first().text())
-    .split(' - ')
-    .filter((part) => !/^canc[uú]n$/i.test(part.trim()))
-    .join(' - ');
+  const name = dropCancunSegment(cleanText($('h1').first().text()));
 
   const tiers = [];
   $('.price table tbody tr').each((_, row) => {

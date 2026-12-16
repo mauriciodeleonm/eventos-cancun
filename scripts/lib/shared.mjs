@@ -48,6 +48,17 @@ export function guessCategory(text) {
   return 'otro';
 }
 
+// Some sites append the city to the event name as its own " - Cancún" /
+// " - Cancun" segment (duplicating what we already know from the source).
+// Drops only a segment that is exactly that word, keeping everything else
+// (titles legitimately containing a trailing date segment, for example).
+export function dropCancunSegment(name) {
+  return name
+    .split(' - ')
+    .filter((part) => !/^canc[uú]n$/i.test(part.trim()))
+    .join(' - ');
+}
+
 export function formatPriceNote(tiers) {
   if (tiers.length <= 1) return '';
   return tiers.map((t) => `${t.nombre} $${t.precio}`).join(', ');
@@ -65,8 +76,8 @@ export const SHEET_COLUMNS = [
   'description',
   'imageUrl',
   'officialUrl',
-  'authorName',
-  'authorUrl',
   'category',
   'status',
+  'authorName',
+  'authorUrl',
 ];
