@@ -66,7 +66,8 @@ npm run preview      # previsualizar el build
 npm run test:run     # pruebas (Vitest)
 npm run lint         # ESLint
 npm run format       # Prettier
-npm run import:eventos # borrador de eventos de MisTickets/TusBoletos (ver "Scripts de importación")
+npm run import:eventos   # borrador de eventos de MisTickets/TusBoletos/TicketMania (ver "Scripts de importación")
+npm run match:cloudinary # rellena imageUrl con tus URLs de Cloudinary (ver "Scripts de importación")
 ```
 
 ## Fuente de datos
@@ -86,7 +87,7 @@ cp .env.example .env.local
 Una pestaña llamada **`Eventos`** (la única que se publica como CSV) con estos encabezados exactos en la fila 1, en este orden:
 
 ```
-id	name	startDate	endDate	venueName	mapsUrl	price	priceNote	description	imageUrl	officialUrl	authorName	authorUrl	category	status
+id	name	startDate	endDate	venueName	mapsUrl	price	priceNote	description	imageUrl	officialUrl	category	status	authorName	authorUrl
 ```
 
 | Columna       | Obligatoria | Formato / valores válidos                                                                                                   |
@@ -102,10 +103,10 @@ id	name	startDate	endDate	venueName	mapsUrl	price	priceNote	description	imageUrl
 | `description` |     Sí      | Texto libre. Puede tener varios párrafos — los saltos de línea de la celda se respetan.                                     |
 | `imageUrl`    |     No      | Una o varias URLs de imagen separadas por coma. Si está vacía o no carga, se muestra un ícono de la categoría.              |
 | `officialUrl` |     No      | URL del sitio oficial o venta de boletos.                                                                                   |
-| `authorName`  |     No      | Nombre de quien publica o es dueño del evento (persona, marca o cuenta de redes). Vacío = no se muestra.                    |
-| `authorUrl`   |     No      | URL de la red social u otro sitio de esa persona/cuenta. Si está vacía, `authorName` se muestra como texto, no como link.   |
 | `category`    |     Sí      | Uno de: `deportes`, `cultura`, `musica`, `gastronomia`, `familiar`, `otro`.                                                 |
 | `status`      |     No      | Uno de: `cancelado`, `pospuesto`, `reprogramado`, `agotado` (no distingue mayúsculas/acentos/espacios). Vacío = programado. |
+| `authorName`  |     No      | Nombre de quien publica o es dueño del evento (persona, marca o cuenta de redes). Vacío = no se muestra.                    |
+| `authorUrl`   |     No      | URL de la red social u otro sitio de esa persona/cuenta. Si está vacía, `authorName` se muestra como texto, no como link.   |
 
 **Importante:** las columnas `startDate`/`endDate` deben estar formateadas como **texto sin formato** (Formato → Número → Texto sin formato) antes de escribir las fechas — si no, Google Sheets las reinterpreta como su propio tipo de fecha/hora y las exporta en un formato distinto al que espera la app.
 
@@ -115,15 +116,35 @@ Las filas inválidas (campo obligatorio vacío, categoría/estado que no están 
 
 ### Scripts de importación
 
-`npm run import:eventos` consulta dos sitios de venta de boletos en Cancún (MisTickets y
-TusBoletos) y genera `borrador-eventos.csv` con las columnas del Sheet ya mapeadas. **No escribe
-nada directamente al Sheet** — revisa el borrador y pega a mano las filas que quieras conservar.
+`npm run import:eventos` consulta tres sitios de venta de boletos en Cancún (MisTickets,
+TusBoletos y TicketMania) y genera `borrador-eventos.csv` con las columnas del Sheet ya mapeadas.
+**No escribe nada directamente al Sheet** — revisa el borrador y pega a mano las filas que quieras
+conservar.
 
 - La columna `category` es una adivinanza por palabras clave; revísala fila por fila.
+- `description` casi siempre queda como "(completa la descripción)": ninguno de los tres sitios
+  expone una descripción real editorial, solo texto autogenerado.
 - `venueName` en los eventos de TusBoletos puede traer la ciudad pegada al final (ej. "Teatro de
   Cancún Cancún, Quintana Roo.") — recórtalo si quieres.
 - No detecta eventos que ya agregaste antes; evita duplicados a simple vista.
-- Corre ambos sitios de forma manual y bajo demanda, no hay nada programado ni automático.
+- Corre los tres sitios de forma manual y bajo demanda, no hay nada programado ni automático.
+- También descarga el flyer de cada evento a `imagenes-eventos/` (nombrado por el `id` de la
+  fila) para que los subas a tu cuenta de Cloudinary. Las URLs originales de los sitios no sirven
+  tal cual: TusBoletos y TicketMania bloquean el hotlinking (la imagen no carga si se incrusta
+  desde otro dominio), así que hay que resubirlas.
+
+Después de subir esas imágenes a Cloudinary (arrastrarlas tal cual al Media Library, sin
+renombrarlas), corre:
+
+```bash
+npm run match:cloudinary
+```
+
+Esto consulta tu cuenta de Cloudinary, empareja cada imagen por nombre de archivo (= `id` del
+evento) y rellena la columna `imageUrl` de `borrador-eventos.csv` con la URL real de Cloudinary.
+Necesita `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` en `.env.local`
+(Cloudinary Console → Dashboard; ver `.env.example`). Si alguna imagen no se encuentra (por
+ejemplo si la renombraste al subirla), el script te dice cuáles revisar a mano.
 
 ### Generar los ids automáticamente (opcional)
 
