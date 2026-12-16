@@ -13,6 +13,19 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Próximos eventos' })).toBeInTheDocument();
   });
 
+  it('shows a floating link to the event submission form on every page', () => {
+    render(
+      <MemoryRouter initialEntries={['/ruta-inexistente']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: /publica tu evento/i })).toHaveAttribute(
+      'href',
+      'https://forms.gle/D2n4aMLbiqZGDAk4A',
+    );
+  });
+
   it('renders the event detail page at /eventos/:id', async () => {
     render(
       <MemoryRouter initialEntries={['/eventos/festival-cine-independiente-t3y7']}>

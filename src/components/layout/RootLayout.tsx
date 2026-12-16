@@ -1,6 +1,9 @@
+import { CalendarPlus } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { formatWeekRangeLabel } from '@/features/events/utils/formatWeekRangeLabel';
+
+const EVENT_SUBMISSION_FORM_URL = 'https://forms.gle/D2n4aMLbiqZGDAk4A';
 
 export function RootLayout() {
   const { pathname } = useLocation();
@@ -29,6 +32,15 @@ export function RootLayout() {
       <main>
         <Outlet />
       </main>
+      <a
+        href={EVENT_SUBMISSION_FORM_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="fixed right-5 bottom-5 z-20 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-medium text-primary-foreground shadow-lg shadow-black/40 transition-transform duration-200 hover:scale-105 hover:bg-primary/80"
+      >
+        <CalendarPlus size={16} aria-hidden="true" />
+        Publica tu evento
+      </a>
     </>
   );
 }
