@@ -22,6 +22,7 @@ import { PageContainer } from '@/components/layout/PageContainer';
 import { EventDetailSkeleton } from '@/features/events/components/EventDetailSkeleton';
 import { EventGallery } from '@/features/events/components/EventGallery';
 import { EventStatusBadge } from '@/features/events/components/EventStatusBadge';
+import { ShareEventButton } from '@/features/events/components/ShareEventButton';
 import { CATEGORY_ICONS, CATEGORY_LABELS, categoryColor } from '@/features/events/constants';
 import { useEvent } from '@/features/events/hooks/useEvent';
 import type { Event } from '@/features/events/schema';
@@ -153,13 +154,16 @@ export function EventDetailPage() {
 
   return (
     <PageContainer narrow className="flex flex-col gap-5 pt-1 pb-18">
-      <Link
-        to="/"
-        className="-ml-1 inline-flex h-11 w-fit items-center gap-1.5 rounded-md py-0 pr-2 pl-1 text-sm font-medium text-primary hover:bg-primary/10"
-      >
-        <ArrowLeft size={18} aria-hidden="true" />
-        Todos los eventos
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          to="/"
+          className="-ml-1 inline-flex h-11 w-fit items-center gap-1.5 rounded-md py-0 pr-2 pl-1 text-sm font-medium text-primary hover:bg-primary/10"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+          Todos los eventos
+        </Link>
+        <ShareEventButton event={event} />
+      </div>
 
       {isFinished && (
         <div className="flex items-start gap-3 rounded-md bg-neutral-900 p-3.5 shadow-[0_0_0_1px_var(--color-neutral-800)]">
