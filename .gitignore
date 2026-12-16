@@ -17,6 +17,7 @@ dist-ssr
 
 # Draft output from npm run import:eventos (personal, reviewed by hand)
 borrador-eventos.csv
+imagenes-eventos/
 
 # Editor directories and files
 .vscode/*

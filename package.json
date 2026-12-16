@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
-    "import:eventos": "node scripts/import-eventos.mjs"
+    "import:eventos": "node scripts/import-eventos.mjs",
+    "match:cloudinary": "node --env-file=.env.local scripts/match-cloudinary-urls.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
