@@ -20,9 +20,11 @@ Sin backend propio: los datos vienen de datos de ejemplo (mock) o de un Google S
 
 - Listado agrupado por día ("Hoy", "Mañana", y después por fecha), ordenado por hora.
 - Filtros por categoría, rango de fechas (hoy, fin de semana, próximos 7/30 días) y "solo gratis", sincronizados con la URL.
-- Página de detalle por evento, con enlace compartible permanente.
+- Página de detalle por evento, con enlace compartible permanente, botón de compartir (Web Share API con respaldo de copiar enlace) y enlaces para agregarlo a Google Calendar o descargarlo como `.ics`.
 - Estados capturados (cancelado, pospuesto, reprogramado, agotado) y calculados (próximo, en curso, finalizado) manejados por separado.
 - Todas las fechas/horas se interpretan y muestran en la zona horaria de Cancún, sin importar dónde esté la persona que abre la página.
+- Botón flotante para que cualquiera proponga su propio evento (Google Form, revisado a mano antes de publicarse).
+- Instalable como PWA: funciona offline (el cascarón de la app, no los datos en vivo) y se puede agregar a la pantalla de inicio.
 - Estados de carga (skeletons), vacío y error, y una página 404 propia.
 - Mobile-first y accesible: HTML semántico, foco de teclado visible, contraste verificado, `prefers-reduced-motion` respetado.
 
@@ -44,6 +46,7 @@ Sin backend propio: los datos vienen de datos de ejemplo (mock) o de un Google S
 | Calidad             | ESLint + Prettier                                      |
 | Deploy              | Netlify                                                |
 | Imágenes            | Cloudinary (optimizadas automáticamente al mostrarlas) |
+| PWA                 | vite-plugin-pwa (Workbox)                              |
 
 ## Cómo correr el proyecto
 
