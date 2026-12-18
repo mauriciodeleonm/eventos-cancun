@@ -57,4 +57,39 @@ describe('EventGallery', () => {
     await user.click(screen.getByRole('button', { name: 'Ver imagen 3' }));
     expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.com/c.jpg');
   });
+
+  it('does not show a "view full image" trigger when there is no image', () => {
+    render(<EventGallery event={makeEvent({})} />);
+
+    expect(screen.queryByRole('button', { name: /ver imagen completa/i })).not.toBeInTheDocument();
+  });
+
+  it('opens a modal with the full image when there is one image', async () => {
+    const user = userEvent.setup();
+    const event = makeEvent({ imageUrls: ['https://example.com/a.jpg'] });
+
+    render(<EventGallery event={event} />);
+    await user.click(screen.getByRole('button', { name: /ver imagen completa/i }));
+
+    expect(screen.getByRole('img', { name: /imagen completa/i })).toHaveAttribute(
+      'src',
+      'https://example.com/a.jpg',
+    );
+  });
+
+  it('opens the modal showing whichever image is currently selected in the carousel', async () => {
+    const user = userEvent.setup();
+    const event = makeEvent({
+      imageUrls: ['https://example.com/a.jpg', 'https://example.com/b.jpg'],
+    });
+
+    render(<EventGallery event={event} />);
+    await user.click(screen.getByRole('button', { name: 'Siguiente imagen' }));
+    await user.click(screen.getByRole('button', { name: /ver imagen completa/i }));
+
+    expect(screen.getByRole('img', { name: /imagen completa/i })).toHaveAttribute(
+      'src',
+      'https://example.com/b.jpg',
+    );
+  });
 });
