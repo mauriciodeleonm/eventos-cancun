@@ -1,7 +1,7 @@
 import { CalendarPlus } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { SVGProps } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 
 const EVENT_SUBMISSION_FORM_URL = 'https://forms.gle/D2n4aMLbiqZGDAk4A';
 const GITHUB_URL = 'https://github.com/mauriciodeleonm';
@@ -28,13 +28,27 @@ function LinkedinIcon(props: SVGProps<SVGSVGElement>) {
 
 export function RootLayout() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const lastPathnameRef = useRef(pathname);
 
-  // react-router en modo declarativo (BrowserRouter) no resetea el scroll al navegar —
+  // react-router en modo declarativo (BrowserRouter) no gestiona el scroll al navegar —
   // <ScrollRestoration> solo existe para data routers (createBrowserRouter), que este
-  // proyecto no usa (ver "Decisiones descartadas" en CLAUDE.md).
+  // proyecto no usa. Pero el navegador SÍ lo hace solo con "atrás"/"adelante"
+  // (`history.scrollRestoration === 'auto'`, el valor por defecto, que `BrowserRouter` no
+  // toca) — recuerda la posición real de cada entrada del historial mejor de lo que podríamos
+  // reimplementarlo a mano. Lo único que falta es la otra mitad: cuando se entra a una página
+  // **nueva** (push/replace), el navegador no tiene nada que restaurar ahí, así que hereda el
+  // scroll de la página anterior en vez de empezar arriba — para eso sí forzamos
+  // `scrollTo(0, 0)`, pero solo si de verdad cambió la ruta (no reacciona a cambios de
+  // `search params`/filtros, que usan `replace` sobre la misma página).
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (pathname === lastPathnameRef.current) return;
+    lastPathnameRef.current = pathname;
+
+    if (navigationType !== 'POP') {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, navigationType]);
 
   return (
     <>
