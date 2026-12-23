@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { EmptyState, EMPTY_STATE_ACTION_CLASS } from '@/components/EmptyState';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { EventDetailSkeleton } from '@/features/events/components/EventDetailSkeleton';
@@ -99,7 +99,22 @@ function InfoRow({
 
 export function EventDetailPage() {
   const { id = '' } = useParams();
+  const navigate = useNavigate();
   const { data: event, isPending, isError, refetch } = useEvent(id);
+
+  // "Todos los eventos" debe comportarse como un verdadero "atrás" (no como un link fijo a "/")
+  // para que el navegador restaure el scroll del listado en vez de reiniciarlo en 0. Si se llegó
+  // directo a esta URL (compartida, sin pasar por el listado), no hay a dónde regresar dentro de
+  // la app (`history.state.idx` es la posición que lleva react-router en el historial, no la del
+  // navegador completo); en ese caso sí se navega a "/" como una página nueva.
+  function goToListing() {
+    const state = window.history.state as { idx?: number } | null;
+    if (state && typeof state.idx === 'number' && state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  }
 
   if (isPending) {
     return (
@@ -155,13 +170,14 @@ export function EventDetailPage() {
   return (
     <PageContainer narrow className="flex flex-col gap-5 pt-1 pb-18">
       <div className="flex items-center justify-between">
-        <Link
-          to="/"
-          className="-ml-1 inline-flex h-11 w-fit items-center gap-1.5 rounded-md py-0 pr-2 pl-1 text-sm font-medium text-primary hover:bg-primary/10"
+        <button
+          type="button"
+          onClick={goToListing}
+          className="-ml-1 inline-flex h-11 w-fit cursor-pointer items-center gap-1.5 rounded-md py-0 pr-2 pl-1 text-sm font-medium text-primary hover:bg-primary/10"
         >
           <ArrowLeft size={18} aria-hidden="true" />
           Todos los eventos
-        </Link>
+        </button>
         <ShareEventButton event={event} />
       </div>
 
